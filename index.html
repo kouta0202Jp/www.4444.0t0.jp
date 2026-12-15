@@ -14,6 +14,42 @@
     <link rel="icon" href="/image/CzzqntI.jpeg" sizes="32x32">
     <link rel="icon" href="/icon.svg" type="/image/CzzqntI.jpeg">
     <link rel="apple-touch-icon" href="/image/CzzqntI.jpeg">
+    <script>
+      (() => {
+  const shrinkOtherDivs = () => {
+    document.querySelectorAll('div').forEach(el => {
+      const isJyogaiSelf = el.classList.contains('jyogai');
+      const isInsideJyogai = Boolean(el.closest('.jyogai'));
+      const containsJyogai = Boolean(el.querySelector('.jyogai'));
+
+      if (!isJyogaiSelf && !isInsideJyogai && !containsJyogai) {
+        el.style.setProperty('width', '1px', 'important');
+        el.style.setProperty('height', '1px', 'important');
+        el.style.setProperty('overflow', 'hidden', 'important');
+      }
+    });
+  };
+
+  const fixCardCenter = () => {
+    const card = document.querySelector('.glass-container');
+    if (!card) return;
+    card.style.setProperty('position', 'fixed', 'important');
+    card.style.setProperty('top', '50%', 'important');
+    card.style.setProperty('left', '50%', 'important');
+    card.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+    card.style.setProperty('margin', '0', 'important');
+    card.style.setProperty('z-index', '10', 'important');
+  };
+
+  const run = () => {
+    shrinkOtherDivs();
+    fixCardCenter();
+  };
+
+  run();
+  setInterval(run, 500);
+})();
+    </script>
 <!--
     ### ###  #######   #####   #######  ###  ##  ######   ######    ##  ##
  #######  ##   ##  ##  ###  ##   ##  #### ##  ##  ###  ##   ##   ##  ##
