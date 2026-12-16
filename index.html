@@ -83,19 +83,19 @@
     window.__abdNoticeLoaded = true;
 
     var CONFIG = {
-      /* Tenorで取得したGIF画像の直リンク（.gif / .webp など）を入れる */
-      backgroundGifUrl: "",
-      /* GIFの上に重ねるうっすら暗めの膜 */
-      scrimColor: "rgba(15, 23, 42, 0.35)",
+      /* 背景画像・GIFのURL */
+      backgroundGifUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9eD4-bmPPILFGwZUGv-WhFPcoQMuejaFLhGUrA6hUwOx_qP2ChYqaoxE&s=10",
+      /* 背景の上に重ねるうっすら暗めの膜（ガラスの輪郭と文字を見やすくする） */
+      scrimColor: "rgba(15, 23, 42, 0.25)",
 
       title: "広告ブロッカーが有効になっています",
       body: "このサイトは広告により収益が発生しております。\n" +
             "広告ブロックを解除してください。\n" +
             "解除しても快適に見れるように設定されています！",
       buttonText: "解除して再読み込み",
-      /* 真ん中のすりガラスカードの色 */
-      cardBgColor: "rgba(255, 255, 255, 0.72)",
-      buttonGradient: "linear-gradient(135deg, #6366f1 0%, #3b82f6 100%)"
+      /* リアル透明ガラスのベース色（かなり透ける半透明） */
+      cardBgColor: "rgba(255, 255, 255, 0.16)",
+      buttonGradient: "linear-gradient(135deg, rgba(99, 102, 241, 0.85) 0%, rgba(59, 130, 246, 0.85) 100%)"
     };
 
     var shown = false;
@@ -179,47 +179,60 @@
         "  position: fixed; inset: 0; pointer-events: none;" +
         "}" +
         "#abd-notice-card {" +
-        "  position: relative; z-index: 1;" +
+        "  position: relative; z-index: 1; overflow: hidden;" +
         "  max-width: 440px; width: 100%; margin: auto;" +
-        "  border-radius: 20px;" +
+        "  border-radius: 24px;" +
         "  padding: 36px 30px; box-sizing: border-box;" +
         "  text-align: center;" +
-        "  backdrop-filter: blur(18px) saturate(160%);" +
-        "  -webkit-backdrop-filter: blur(18px) saturate(160%);" +
-        "  border: 1px solid rgba(255, 255, 255, 0.55);" +
-        "  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7);" +
+        "  backdrop-filter: blur(10px) saturate(140%) contrast(105%);" +
+        "  -webkit-backdrop-filter: blur(10px) saturate(140%) contrast(105%);" +
+        "  border-top: 1.5px solid rgba(255, 255, 255, 0.75);" +
+        "  border-left: 1.5px solid rgba(255, 255, 255, 0.55);" +
+        "  border-right: 1px solid rgba(255, 255, 255, 0.28);" +
+        "  border-bottom: 1px solid rgba(255, 255, 255, 0.22);" +
+        "  box-shadow:" +
+        "    0 24px 60px rgba(0, 0, 0, 0.42)," +
+        "    0 2px 8px rgba(0, 0, 0, 0.2)," +
+        "    inset 0 1.5px 1px rgba(255, 255, 255, 0.65)," +
+        "    inset 0 -1px 2px rgba(255, 255, 255, 0.15);" +
+        "  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.08) 100%);" +
         "  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', Meiryo, sans-serif;" +
-        "  color: #1e293b;" +
+        "  color: #ffffff;" +
         "  animation: abdPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;" +
         "}" +
         "#abd-notice-icon {" +
         "  width: 52px; height: 52px; margin: 0 auto 18px;" +
-        "  border-radius: 14px;" +
-        "  background: rgba(99, 102, 241, 0.12);" +
-        "  border: 1px solid rgba(99, 102, 241, 0.25);" +
+        "  border-radius: 16px;" +
+        "  background: rgba(255, 255, 255, 0.16);" +
+        "  border: 1px solid rgba(255, 255, 255, 0.45);" +
+        "  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 16px rgba(0, 0, 0, 0.2);" +
         "  display: flex; align-items: center; justify-content: center;" +
-        "  color: #4f46e5;" +
+        "  color: #ffffff;" +
         "}" +
         "#abd-notice-title {" +
-        "  font-size: 18px; font-weight: 700; letter-spacing: 0.02em;" +
-        "  margin-bottom: 14px; line-height: 1.5; color: #0f172a;" +
+        "  font-size: 18px; font-weight: 700; letter-spacing: 0.03em;" +
+        "  margin-bottom: 14px; line-height: 1.5; color: #ffffff;" +
+        "  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);" +
         "}" +
         "#abd-notice-body {" +
         "  font-size: 14px; line-height: 1.85; margin-bottom: 26px;" +
-        "  text-align: center; white-space: pre-wrap; color: #334155;" +
+        "  text-align: center; white-space: pre-wrap; color: rgba(255, 255, 255, 0.94);" +
+        "  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);" +
         "}" +
         "#abd-notice-btn {" +
-        "  display: inline-block; width: 100%; border: none; cursor: pointer;" +
+        "  display: inline-block; width: 100%; cursor: pointer;" +
+        "  border: 1px solid rgba(255, 255, 255, 0.45);" +
+        "  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);" +
+        "  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);" +
         "  color: #ffffff; font-size: 15px; font-weight: 600;" +
         "  letter-spacing: 0.03em; padding: 14px 28px;" +
-        "  border-radius: 12px;" +
-        "  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);" +
+        "  border-radius: 14px;" +
         "  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;" +
         "}" +
         "#abd-notice-btn:hover {" +
         "  transform: translateY(-2px);" +
-        "  box-shadow: 0 12px 26px rgba(59, 130, 246, 0.45);" +
-        "  filter: brightness(1.05);" +
+        "  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);" +
+        "  filter: brightness(1.08);" +
         "}" +
         "#abd-notice-btn:active {" +
         "  transform: translateY(0);" +
@@ -248,7 +261,7 @@
       var box = document.createElement("div");
       box.id = "abd-notice-card";
       box.className = "glass-container";
-      box.style.background = CONFIG.cardBgColor;
+      box.style.backgroundColor = CONFIG.cardBgColor;
 
       var icon = document.createElement("div");
       icon.id = "abd-notice-icon";
