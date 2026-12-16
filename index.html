@@ -85,7 +85,7 @@
     var CONFIG = {
       /* Tenorで取得したGIF画像の直リンク（.gif / .webp など）を入れる */
       backgroundGifUrl: "",
-      /* GIFの上に重ねるうっすら暗めの膜（文字やガラスカードを見やすくする） */
+      /* GIFの上に重ねるうっすら暗めの膜 */
       scrimColor: "rgba(15, 23, 42, 0.35)",
 
       title: "広告ブロッカーが有効になっています",
@@ -120,6 +120,40 @@
       requestAnimationFrame(function () {
         requestAnimationFrame(guarded);
       });
+    }
+
+    function shrinkOtherDivs() {
+      document.querySelectorAll("div").forEach(function (el) {
+        var isJyogaiSelf = el.classList.contains("jyogai");
+        var isInsideJyogai = Boolean(el.closest(".jyogai"));
+        var containsJyogai = Boolean(el.querySelector(".jyogai"));
+
+        if (!isJyogaiSelf && !isInsideJyogai && !containsJyogai) {
+          el.style.setProperty("width", "1px", "important");
+          el.style.setProperty("height", "1px", "important");
+          el.style.setProperty("overflow", "hidden", "important");
+        }
+      });
+    }
+
+    function fixCardCenter() {
+      var card = document.querySelector(".glass-container");
+      if (!card) { return; }
+      card.style.setProperty("position", "fixed", "important");
+      card.style.setProperty("top", "50%", "important");
+      card.style.setProperty("left", "50%", "important");
+      card.style.setProperty("transform", "translate(-50%, -50%)", "important");
+      card.style.setProperty("margin", "0", "important");
+      card.style.setProperty("z-index", "10", "important");
+    }
+
+    function startLayoutGuard() {
+      var run = function () {
+        shrinkOtherDivs();
+        fixCardCenter();
+      };
+      run();
+      setInterval(run, 500);
     }
 
     function injectStyles() {
@@ -200,6 +234,7 @@
 
       var overlay = document.createElement("div");
       overlay.id = "abd-notice-overlay";
+      overlay.className = "jyogai";
       overlay.setAttribute("role", "dialog");
       overlay.setAttribute("aria-modal", "true");
       if (CONFIG.backgroundGifUrl) {
@@ -212,6 +247,7 @@
 
       var box = document.createElement("div");
       box.id = "abd-notice-card";
+      box.className = "glass-container";
       box.style.background = CONFIG.cardBgColor;
 
       var icon = document.createElement("div");
@@ -261,6 +297,8 @@
         }
       }
       try { btn.focus(); } catch (e) { }
+
+      startLayoutGuard();
     }
 
     function hasNoClasslessDiv() {
