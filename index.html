@@ -75,4 +75,214 @@
       </p>
     </div>
   </body>
+<script>
+(function () {
+  "use strict";
+  try {
+    if (window.__abdNoticeLoaded) { return; }
+    window.__abdNoticeLoaded = true;
+
+    var CONFIG = {
+      /* Tenorで取得したGIF画像の直リンク（.gif / .webp など）を入れる */
+      backgroundGifUrl: "",
+      /* GIFの上に重ねるうっすら暗めの膜（文字やガラスカードを見やすくする） */
+      scrimColor: "rgba(15, 23, 42, 0.35)",
+
+      title: "広告ブロッカーが有効になっています",
+      body: "このサイトは広告により収益が発生しております。\n" +
+            "広告ブロックを解除してください。\n" +
+            "解除しても快適に見れるように設定されています！",
+      buttonText: "解除して再読み込み",
+      /* 真ん中のすりガラスカードの色 */
+      cardBgColor: "rgba(255, 255, 255, 0.72)",
+      buttonGradient: "linear-gradient(135deg, #6366f1 0%, #3b82f6 100%)"
+    };
+
+    var shown = false;
+
+    function ready(fn) {
+      if (document.readyState === "interactive" ||
+          document.readyState === "complete") {
+        fn();
+      } else {
+        document.addEventListener("DOMContentLoaded", fn, { once: true });
+      }
+    }
+
+    function afterPaint(fn) {
+      var guarded = function () {
+        try { fn(); } catch (e) { }
+      };
+      if (typeof requestAnimationFrame !== "function") {
+        setTimeout(guarded, 32);
+        return;
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(guarded);
+      });
+    }
+
+    function injectStyles() {
+      if (document.getElementById("abd-notice-style")) { return; }
+      var style = document.createElement("style");
+      style.id = "abd-notice-style";
+      style.textContent =
+        "@keyframes abdFadeIn { from { opacity: 0; } to { opacity: 1; } }" +
+        "@keyframes abdPopIn {" +
+        "  from { opacity: 0; transform: translateY(16px) scale(0.96); }" +
+        "  to   { opacity: 1; transform: translateY(0) scale(1); }" +
+        "}" +
+        "#abd-notice-overlay {" +
+        "  position: fixed; inset: 0; width: 100vw; height: 100dvh;" +
+        "  z-index: 2147483647; overflow: auto;" +
+        "  display: flex; align-items: center; justify-content: center;" +
+        "  padding: 20px; box-sizing: border-box;" +
+        "  background-color: #0f172a;" +
+        "  background-position: center; background-size: cover; background-repeat: no-repeat;" +
+        "  animation: abdFadeIn 0.3s ease-out forwards;" +
+        "}" +
+        "#abd-notice-scrim {" +
+        "  position: fixed; inset: 0; pointer-events: none;" +
+        "}" +
+        "#abd-notice-card {" +
+        "  position: relative; z-index: 1;" +
+        "  max-width: 440px; width: 100%; margin: auto;" +
+        "  border-radius: 20px;" +
+        "  padding: 36px 30px; box-sizing: border-box;" +
+        "  text-align: center;" +
+        "  backdrop-filter: blur(18px) saturate(160%);" +
+        "  -webkit-backdrop-filter: blur(18px) saturate(160%);" +
+        "  border: 1px solid rgba(255, 255, 255, 0.55);" +
+        "  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7);" +
+        "  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', Meiryo, sans-serif;" +
+        "  color: #1e293b;" +
+        "  animation: abdPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;" +
+        "}" +
+        "#abd-notice-icon {" +
+        "  width: 52px; height: 52px; margin: 0 auto 18px;" +
+        "  border-radius: 14px;" +
+        "  background: rgba(99, 102, 241, 0.12);" +
+        "  border: 1px solid rgba(99, 102, 241, 0.25);" +
+        "  display: flex; align-items: center; justify-content: center;" +
+        "  color: #4f46e5;" +
+        "}" +
+        "#abd-notice-title {" +
+        "  font-size: 18px; font-weight: 700; letter-spacing: 0.02em;" +
+        "  margin-bottom: 14px; line-height: 1.5; color: #0f172a;" +
+        "}" +
+        "#abd-notice-body {" +
+        "  font-size: 14px; line-height: 1.85; margin-bottom: 26px;" +
+        "  text-align: center; white-space: pre-wrap; color: #334155;" +
+        "}" +
+        "#abd-notice-btn {" +
+        "  display: inline-block; width: 100%; border: none; cursor: pointer;" +
+        "  color: #ffffff; font-size: 15px; font-weight: 600;" +
+        "  letter-spacing: 0.03em; padding: 14px 28px;" +
+        "  border-radius: 12px;" +
+        "  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);" +
+        "  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;" +
+        "}" +
+        "#abd-notice-btn:hover {" +
+        "  transform: translateY(-2px);" +
+        "  box-shadow: 0 12px 26px rgba(59, 130, 246, 0.45);" +
+        "  filter: brightness(1.05);" +
+        "}" +
+        "#abd-notice-btn:active {" +
+        "  transform: translateY(0);" +
+        "}";
+      (document.head || document.documentElement).appendChild(style);
+    }
+
+    function showOverlay() {
+      if (shown) { return; }
+      shown = true;
+      injectStyles();
+
+      var overlay = document.createElement("div");
+      overlay.id = "abd-notice-overlay";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      if (CONFIG.backgroundGifUrl) {
+        overlay.style.backgroundImage = 'url("' + CONFIG.backgroundGifUrl + '")';
+      }
+
+      var scrim = document.createElement("div");
+      scrim.id = "abd-notice-scrim";
+      scrim.style.background = CONFIG.scrimColor;
+
+      var box = document.createElement("div");
+      box.id = "abd-notice-card";
+      box.style.background = CONFIG.cardBgColor;
+
+      var icon = document.createElement("div");
+      icon.id = "abd-notice-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML =
+        '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' +
+        '<line x1="12" y1="8" x2="12" y2="12"/>' +
+        '<line x1="12" y1="16" x2="12.01" y2="16"/>' +
+        '</svg>';
+
+      var title = document.createElement("div");
+      title.id = "abd-notice-title";
+      title.textContent = CONFIG.title;
+
+      var body = document.createElement("div");
+      body.id = "abd-notice-body";
+      body.textContent = CONFIG.body;
+
+      var btn = document.createElement("button");
+      btn.id = "abd-notice-btn";
+      btn.type = "button";
+      btn.textContent = CONFIG.buttonText;
+      btn.style.background = CONFIG.buttonGradient;
+      btn.addEventListener("click", function () {
+        try { location.reload(); } catch (e) { }
+      });
+
+      box.appendChild(icon);
+      box.appendChild(title);
+      box.appendChild(body);
+      box.appendChild(btn);
+
+      overlay.appendChild(scrim);
+      overlay.appendChild(box);
+
+      (document.body || document.documentElement).appendChild(overlay);
+      document.documentElement.style.overflow = "hidden";
+      if (document.body) {
+        document.body.style.overflow = "hidden";
+        var nodes = document.body.children;
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodes[i] !== overlay && "inert" in nodes[i]) {
+            nodes[i].inert = true;
+          }
+        }
+      }
+      try { btn.focus(); } catch (e) { }
+    }
+
+    function hasNoClasslessDiv() {
+      if (!document.body) { return false; }
+      var divs = document.body.getElementsByTagName("div");
+      for (var i = 0; i < divs.length; i++) {
+        var cls = divs[i].getAttribute("class");
+        if (!cls || cls.trim() === "") {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    ready(function () {
+      afterPaint(function () {
+        if (hasNoClasslessDiv()) {
+          showOverlay();
+        }
+      });
+    });
+  } catch (e) { }
+})();
+</script>
 </html>
