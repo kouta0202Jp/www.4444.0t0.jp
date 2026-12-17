@@ -76,32 +76,73 @@
     </div>
   </body>
 <script>
-<script>
-function isAdBlocked() {
+var adScriptBlocked = false;
+
+    function hasAdElement() {
       var sticky = document.querySelector("[data-admax-sticky-wrapper]");
-      return !sticky;
+      if (sticky) { return true; }
+      // ポップアップや動的生成される広告要素・divの出現も確認
+      return Boolean(
+        document.querySelector('[id*="admax"], [class*="admax"], iframe[src*="shinobi.jp"]')
+      );
+    }
+
+    function openBlockNotice() {
+      if (shown) { return; }
+      afterPaint(function () {
+        showOverlay();
+      });
+    }
+
+    function bindScriptError(scriptEl) {
+      if (!scriptEl || scriptEl._abdBound) { return; }
+      scriptEl._abdBound = true;
+      scriptEl.addEventListener("error", function () {
+        adScriptBlocked = true;
+        openBlockNotice();
+      }, { once: true });
+    }
+
+    function watchBlockAndDiv() {
+      // 1. すでにDOMにある shinobi スクリプトの読み込みブロックを監視
+      document.querySelectorAll('script[src*="shinobi.jp"]').forEach(function (sc) {
+        bindScriptError(sc);
+      });
+
+      // 2. 後から追加される shinobi スクリプトや div の変化を監視
+      if (typeof MutationObserver === "function") {
+        var observer = new MutationObserver(function (mutations) {
+          if (hasAdElement()) {
+            observer.disconnect();
+            return;
+          }
+          mutations.forEach(function (m) {
+            m.addedNodes.forEach(function (node) {
+              if (!node || node.nodeType !== 1) { return; }
+              if (node.tagName === "SCRIPT" && node.src && node.src.indexOf("shinobi.jp") !== -1) {
+                bindScriptError(node);
+              }
+            });
+          });
+        });
+        observer.observe(document.documentElement || document.body, {
+          childList: true,
+          subtree: true
+        });
+      }
+
+      // 3. 通信エラーが出なくても、少し待って広告枠/divが作られていなければ検知
+      setTimeout(function () {
+        if (shown || hasAdElement()) { return; }
+        var divCount = document.body ? document.body.getElementsByTagName("div").length : 0;
+        if (adScriptBlocked || divCount <= 9) {
+          openBlockNotice();
+        }
+      }, 1000);
     }
 
     ready(function () {
-      var checks = 0;
-      var maxChecks = 10; // 200ms × 10 = 最大2秒待つ
-
-      var timer = setInterval(function () {
-        checks++;
-        if (document.querySelector("[data-admax-sticky-wrapper]")) {
-          clearInterval(timer);
-          return; // 枠が出たらブロッカーOFFなので何もしない
-        }
-        if (checks >= maxChecks) {
-          clearInterval(timer);
-          afterPaint(function () {
-            if (isAdBlocked()) {
-              showOverlay();
-            }
-          });
-        }
-      }, 200);
+      watchBlockAndDiv();
     });
-</script>
 </script>
 </html>
