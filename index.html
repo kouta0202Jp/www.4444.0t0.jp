@@ -76,6 +76,7 @@
     </div>
   </body>
 <script>
+<script>
 (function () {
   "use strict";
   try {
@@ -85,7 +86,7 @@
     var CONFIG = {
       /* 背景画像・GIFのURL */
       backgroundGifUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9eD4-bmPPILFGwZUGv-WhFPcoQMuejaFLhGUrA6hUwOx_qP2ChYqaoxE&s=10",
-      /* 背景の上に重ねるうっすら暗めの膜（ガラスの輪郭と文字を見やすくする） */
+      /* 背景の上に重ねるうっすら暗めの膜 */
       scrimColor: "rgba(15, 23, 42, 0.25)",
 
       title: "広告ブロッカーが有効になっています",
@@ -93,7 +94,7 @@
             "広告ブロックを解除してください。\n" +
             "解除しても快適に見れるように設定されています！",
       buttonText: "解除して再読み込み",
-      /* リアル透明ガラスのベース色（かなり透ける半透明） */
+      /* 真ん中のリアル透明ガラスカードの色 */
       cardBgColor: "rgba(255, 255, 255, 0.16)",
       buttonGradient: "linear-gradient(135deg, rgba(99, 102, 241, 0.85) 0%, rgba(59, 130, 246, 0.85) 100%)"
     };
@@ -314,26 +315,23 @@
       startLayoutGuard();
     }
 
-    function hasNoClasslessDiv() {
-      if (!document.body) { return false; }
-      var divs = document.body.getElementsByTagName("div");
-      for (var i = 0; i < divs.length; i++) {
-        var cls = divs[i].getAttribute("class");
-        if (!cls || cls.trim() === "") {
-          return false;
-        }
-      }
-      return true;
+    /* AdMaxスティッキー枠がない、または中身が空ならブロックされているとみなす */
+    function isAdBlocked() {
+      var sticky = document.querySelector("[data-admax-sticky-wrapper]");
+      if (!sticky) { return true; }
+      var hasAdContent = Boolean(sticky.querySelector("iframe, img, ins, a, video, canvas"));
+      return !hasAdContent;
     }
 
     ready(function () {
       afterPaint(function () {
-        if (hasNoClasslessDiv()) {
+        if (isAdBlocked()) {
           showOverlay();
         }
       });
     });
   } catch (e) { }
 })();
+</script>
 </script>
 </html>
